@@ -81,7 +81,7 @@ export default async function Order({ params }: { params: Promise<{ id: string }
                   </dl>
                 </div>
               ) : <p>No receipt yet. The customer can upload one from their order page or the tracking page.</p>
-            ) : <p>{pay.status === "verified" ? `Marked as paid${pay.verified_at ? ` on ${dayTime(pay.verified_at)}` : ""}.` : "Mark this as paid once the courier has handed you the cash."}</p>}
+            ) : <p>{pay.status === "verified" ? `Marked as paid${pay.verified_at ? ` on ${dayTime(pay.verified_at)}` : ""}.` : pay.status === "refunded" ? "Marked as refunded. Make sure the customer has their money back." : o.status === "cancelled" ? "This order was cancelled, so there is no cash to collect." : "Mark this as paid once the courier has handed you the cash."}</p>}
           </Panel>
           <Panel title="History and notes" note="Notes are only for your team. Customers never see them.">
             <NoteForm orderId={o.id} />

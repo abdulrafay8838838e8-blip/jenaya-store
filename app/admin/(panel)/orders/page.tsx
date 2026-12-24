@@ -44,16 +44,16 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
         {rows.length === 0 ? <Empty title={filtered ? "Nothing matches" : "No orders yet"}>{filtered ? "Try another word or status." : "New orders appear here as soon as they are placed."}</Empty> : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-leaf/10"><tr><th className={th}>Order</th><th className={th}>Customer</th><th className={th}>Pieces</th><th className={th}>Payment</th><th className={th}>Status</th><th className={`${th} text-right`}>Total</th></tr></thead>
+              <thead className="border-b border-leaf/10"><tr><th className={th}>Order</th><th className={`${th} hidden md:table-cell`}>Customer</th><th className={`${th} hidden xl:table-cell`}>Pieces</th><th className={`${th} hidden md:table-cell`}>Payment</th><th className={th}>Status</th><th className={`${th} hidden text-right md:table-cell`}>Total</th></tr></thead>
               <tbody className="divide-y divide-leaf/10">
                 {rows.map((o) => (
                   <tr key={o.id} className="relative hover:bg-mist/40">
-                    <td className={`${td} whitespace-nowrap`}><Link href={`/admin/orders/${o.id}`} className="font-semibold after:absolute after:inset-0">{o.order_number}</Link><span className="block text-sm text-moss">{dayTime(o.created_at)}</span></td>
-                    <td className={td}>{o.customer_name}<span className="block text-sm whitespace-nowrap text-moss">{o.phone}</span></td>
-                    <td className={`${td} min-w-52 text-[0.95rem]`}>{o.order_items.slice(0, 3).map((i, n) => <span key={n} className="block">{i.quantity} x {i.product_name}{i.variant_label && `, ${i.variant_label}`}</span>)}{o.order_items.length > 3 && <span className="text-moss">and {o.order_items.length - 3} more</span>}</td>
-                    <td className={td}><PayPill status={o.payments.status} /><span className="mt-1 block text-sm whitespace-nowrap text-moss">{o.payments.payment_methods.name}</span></td>
-                    <td className={td}><OrderPill status={o.status} /></td>
-                    <td className={`${td} text-right font-semibold whitespace-nowrap tabular-nums`}>{money(o.total_paisa, settings.data?.currency_symbol)}</td>
+                    <td className={`${td} whitespace-nowrap`}><Link href={`/admin/orders/${o.id}`} className="font-semibold after:absolute after:inset-0">{o.order_number}</Link><span className="block text-sm text-moss">{dayTime(o.created_at)}</span><span className="mt-1 block max-w-40 truncate text-[0.95rem] md:hidden">{o.customer_name}</span><span className="block font-semibold tabular-nums md:hidden">{money(o.total_paisa, settings.data?.currency_symbol)}</span></td>
+                    <td className={`${td} hidden md:table-cell`}>{o.customer_name}<span className="block text-sm whitespace-nowrap text-moss">{o.phone}</span></td>
+                    <td className={`${td} hidden min-w-52 text-[0.95rem] xl:table-cell`}>{o.order_items.slice(0, 3).map((i, n) => <span key={n} className="block">{i.quantity} x {i.product_name}{i.variant_label && `, ${i.variant_label}`}</span>)}{o.order_items.length > 3 && <span className="text-moss">and {o.order_items.length - 3} more</span>}</td>
+                    <td className={`${td} hidden md:table-cell`}><PayPill status={o.payments.status} /><span className="mt-1 block text-sm whitespace-nowrap text-moss">{o.payments.payment_methods.name}</span></td>
+                    <td className={td}><OrderPill status={o.status} /><span className="mt-1.5 block md:hidden"><PayPill status={o.payments.status} /></span></td>
+                    <td className={`${td} hidden text-right font-semibold whitespace-nowrap tabular-nums md:table-cell`}>{money(o.total_paisa, settings.data?.currency_symbol)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -66,7 +66,7 @@ export function DiscountManager({ codes, symbol, now }: { codes: Code[]; symbol:
                     <td className={`${td} font-semibold`}>{c.code}</td>
                     <td className={td}>{c.kind === "percentage" ? `${c.value}% off` : `${money(c.value, symbol)} off`}</td>
                     <td className={td}>{c.min_order_paisa ? money(c.min_order_paisa, symbol) : "Any"}</td>
-                    <td className={td}>{c.used_count}{c.usage_limit && ` of ${c.usage_limit}`}</td>
+                    <td className={`${td} whitespace-nowrap`}>{c.used_count}{c.usage_limit && ` of ${c.usage_limit}`}</td>
                     <td className={`${td} whitespace-nowrap`}>{c.expires_at ? day(new Date(new Date(c.expires_at).getTime() - 1000).toISOString()) : "No end"}</td>
                     <td className={td}><Pill tone={tone}>{label}</Pill></td>
                     <td className={td}><span className="flex justify-end"><button type="button" className={icon} aria-label={`Edit ${c.code}`} title="Edit" onClick={() => setEdit(c)}><Pencil aria-hidden className="size-4" /></button><Confirm trigger={<Trash2 aria-hidden className="size-4" />} label={`Delete ${c.code}`} className={`${icon} text-berry`} title={`Delete ${c.code}?`} body="Nobody will be able to use this code again. Orders that already used it keep their discount." action="Delete code" onConfirm={() => save(() => deleteDiscount(c.id), `${c.code} was deleted`)} /></span></td>

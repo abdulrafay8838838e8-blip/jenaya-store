@@ -18,7 +18,7 @@ export function PageHead({ title, note, back, children }: { title: string; note?
 
 export function Panel({ title, note, action, children, className = "", flush }: { title?: string; note?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; flush?: boolean }) {
   return (
-    <section className={`rounded-2xl bg-white ring-1 ring-leaf/10 ${className}`}>
+    <section className={`rounded-2xl bg-white ring-1 ring-leaf/10 ${flush ? "overflow-hidden" : ""} ${className}`}>
       {title && (
         <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-1 sm:px-6">
           <div>
@@ -60,5 +60,5 @@ export function Pager({ page, pages, href }: { page: number; pages: number; href
   );
 }
 
-export const th = "px-4 py-3 text-left text-[0.95rem] font-semibold text-moss first:pl-6 last:pr-6 whitespace-nowrap";
-export const td = "px-4 py-3.5 align-middle first:pl-6 last:pr-6";
+export const th = "px-3 py-3 text-left text-[0.95rem] font-semibold text-moss first:pl-4 last:pr-4 sm:px-4 sm:first:pl-6 sm:last:pr-6 whitespace-nowrap";
+export const td = "px-3 py-3.5 align-middle first:pl-4 last:pr-4 sm:px-4 sm:first:pl-6 sm:last:pr-6";

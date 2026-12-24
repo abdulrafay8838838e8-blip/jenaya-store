@@ -44,7 +44,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     const inner = (
       <>
         <dt className="text-[0.95rem] text-moss">{label}</dt>
-        <dd className="mt-1 text-[1.75rem] leading-tight font-semibold">{value}</dd>
+        <dd className="mt-1 text-[1.75rem] leading-tight font-semibold whitespace-nowrap">{value}</dd>
         {note && <dd className="mt-0.5 text-sm text-moss">{note}</dd>}
       </>
     );
@@ -75,7 +75,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           </Panel>
         )}
         <Panel flush>
-          <dl className="grid grid-cols-2 divide-leaf/10 md:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+          <dl className="grid grid-cols-2 divide-leaf/10 md:grid-cols-3 xl:grid-cols-5 xl:divide-x">
             {stat("Revenue received", m(r.revenue_paisa), r.unpaid_paisa > 0 ? `${m(r.unpaid_paisa)} still to be paid` : "Paid orders only")}
             {stat("Orders", r.orders, undefined, "/admin/orders")}
             {stat("Pending", r.pending, "Waiting for you", "/admin/orders?status=pending")}
@@ -87,7 +87,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           title="Sales"
           note={`Value of orders placed in the last ${days} days, without cancelled ones`}
           action={
-            <nav aria-label="Period" className="flex gap-1 rounded-full bg-cream p-1 text-[0.95rem]">
+            <nav aria-label="Period" className="flex shrink-0 gap-1 rounded-full bg-cream p-1 text-[0.95rem] whitespace-nowrap">
               {[7, 30, 90].map((d) => <Link key={d} href={`/admin?days=${d}`} scroll={false} aria-current={d === days ? "true" : undefined} className="rounded-full px-3 py-1 font-medium aria-[current=true]:bg-white aria-[current=true]:shadow-sm">{d} days</Link>)}
             </nav>
           }
@@ -124,11 +124,11 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                 <tbody className="divide-y divide-leaf/10">
                   {recent.data.map((o) => (
                     <tr key={o.id} className="relative hover:bg-mist/40">
-                      <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-semibold after:absolute after:inset-0">{o.order_number}</Link><span className="block text-sm text-moss">{dayTime(o.created_at)}</span></td>
-                      <td className={td}>{o.customer_name}</td>
-                      <td className={td}><OrderPill status={o.status as OrderStatus} /></td>
-                      <td className={td}><PayPill status={(o.payments as unknown as { status: PaymentStatus }).status} /></td>
-                      <td className={`${td} text-right font-semibold tabular-nums`}>{m(o.total_paisa)}</td>
+                      <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-semibold after:absolute after:inset-0">{o.order_number}</Link><span className="block text-sm text-moss">{dayTime(o.created_at)}</span><span className="mt-1 block max-w-40 truncate text-[0.95rem] md:hidden">{o.customer_name}</span></td>
+                      <td className={`${td} hidden md:table-cell`}>{o.customer_name}</td>
+                      <td className={td}><OrderPill status={o.status as OrderStatus} /><span className="mt-1.5 block font-semibold tabular-nums md:hidden">{m(o.total_paisa)}</span></td>
+                      <td className={`${td} hidden md:table-cell`}><PayPill status={(o.payments as unknown as { status: PaymentStatus }).status} /></td>
+                      <td className={`${td} hidden text-right font-semibold whitespace-nowrap tabular-nums md:table-cell`}>{m(o.total_paisa)}</td>
                     </tr>
                   ))}
                 </tbody>
