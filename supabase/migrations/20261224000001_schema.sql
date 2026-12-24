@@ -88,6 +88,13 @@ end $$;
 create trigger products_search before insert or update on public.products
   for each row execute function private.product_search_text();
 
+-- renaming a category refreshes the search words of its products
+create or replace function private.category_renamed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin update public.products set search_text = '' where category_id = new.id; return null; end $$;
+create trigger categories_renamed after update of name on public.categories
+  for each row when (old.name is distinct from new.name) execute function private.category_renamed();
+
 create table public.product_images (
   id uuid primary key default gen_random_uuid(),
   product_id uuid not null references public.products (id) on delete cascade,

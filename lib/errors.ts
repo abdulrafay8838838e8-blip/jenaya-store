@@ -46,6 +46,7 @@ export function explainAdmin(e: DbError | null | undefined) {
     if (text.includes("code")) return "That code already exists.";
     return "That already exists.";
   }
+  if (e?.code === "STALE") return "Stock changed while you were looking. The page now shows the latest number.";
   if (text.includes("sale_below_price")) return "The sale price must be lower than the regular price.";
   if (text.includes("manual_needs_account")) return "Add an account number before switching this payment method on.";
   if (e?.code === "42501") return "Your session has ended or you do not have access. Sign in again.";
