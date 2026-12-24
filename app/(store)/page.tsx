@@ -4,7 +4,7 @@ import { Doodle } from "@/components/store/doodles";
 import { Hero } from "@/components/store/hero";
 import { Newsletter } from "@/components/store/newsletter";
 import { ProductCard } from "@/components/store/product-card";
-import { getCategories, getFeatured, getInstagram, getSections, getSettings } from "@/lib/data";
+import { getCategories, getFeatured, getInstagram, getLiveSlugs, getSections, getSettings } from "@/lib/data";
 import { mediaUrl } from "@/lib/format";
 import type { Category, InstagramPost, Section } from "@/lib/types";
 
@@ -107,7 +107,7 @@ function Instagram({ section, posts, url }: { section: Section; posts: Instagram
 }
 
 export default async function Home() {
-  const [sections, categories, featured, posts, settings] = await Promise.all([getSections(), getCategories(), getFeatured(), getInstagram(), getSettings()]);
+  const [sections, categories, featured, posts, settings, slugs] = await Promise.all([getSections(), getCategories(), getFeatured(), getInstagram(), getSettings(), getLiveSlugs()]);
   return (
     <>
       {sections
@@ -115,7 +115,7 @@ export default async function Home() {
         .map((s) => {
           switch (s.key) {
             case "hero":
-              return <Hero key={s.key} section={s} />;
+              return <Hero key={s.key} section={s} live={new Set(slugs)} />;
             case "categories":
               return <Categories key={s.key} section={s} categories={categories} />;
             case "featured":

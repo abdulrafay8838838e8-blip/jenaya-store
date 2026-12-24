@@ -147,3 +147,9 @@ export const getRelated = unstable_cache(
   ["related"],
   opts,
 );
+
+export const getLiveSlugs = unstable_cache(
+  async () => (await read<{ slug: string }[]>(publicClient().from("products").select("slug").eq("is_published", true).limit(1000))).map((p) => p.slug),
+  ["live-slugs"],
+  opts,
+);

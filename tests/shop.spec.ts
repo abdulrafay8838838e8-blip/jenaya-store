@@ -244,6 +244,20 @@ test("owner manages categories", async ({ page }) => {
   await expect(page.locator("main").getByRole("link", { name: "Hair Clips" })).toHaveCount(0);
 });
 
+test("hiding a piece removes its link from the homepage picture", async ({ page }) => {
+  const hero = () => page.locator("main section").first().locator('a[href="/product/star-bag"]');
+  await page.goto("/");
+  await expect(hero()).toHaveCount(1);
+  await admin.goto("/admin/products?q=star+bag");
+  const toggle = admin.locator("label", { hasText: "Show Star Bag in the shop" });
+  await toggle.click();
+  await toast(admin, "Star Bag is hidden");
+  await page.goto("/");
+  await expect(hero()).toHaveCount(0);
+  await toggle.click();
+  await toast(admin, "Star Bag is in the shop");
+});
+
 test("owner edits the homepage", async ({ page }) => {
   await admin.goto("/admin/homepage");
   await admin.getByRole("button", { name: "Edit Announcement bar" }).click();

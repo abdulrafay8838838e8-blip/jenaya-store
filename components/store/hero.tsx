@@ -22,7 +22,7 @@ const prints: React.CSSProperties[] = [
   { right: "12%", bottom: "4%", width: "40%", rotate: "-2deg" },
 ];
 
-export function Hero({ section }: { section: Section }) {
+export function Hero({ section, live }: { section: Section; live: Set<string> }) {
   const photos = section.images.slice(0, 3);
   return (
     <section className="relative overflow-hidden pb-6 lg:pt-5 lg:pb-14">
@@ -58,17 +58,23 @@ export function Hero({ section }: { section: Section }) {
                     </div>
                   </div>
                 ))
-              : pieces.map((p, i) => (
-                  <Link
-                    key={p.src}
-                    href={`/product/${p.slug}`}
-                    aria-label={p.alt}
-                    className="set-down absolute transition-[scale,rotate] duration-300 ease-soft hover:z-10 hover:scale-105 focus-visible:z-10"
-                    style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, rotate: `${p.r}deg`, "--i": i } as React.CSSProperties}
-                  >
-                    <Image src={`/assets/cutouts/${p.src}.webp`} alt="" width={760} height={760} loading="eager" fetchPriority={p.src === "penguin" ? "high" : "auto"} sizes={`(min-width: 1024px) ${p.w * 6}px, ${p.w}vw`} className="sticker h-auto w-full" />
-                  </Link>
-                ))}
+              : pieces.map((p, i) => {
+                  const box = {
+                    className: "set-down absolute transition-[scale,rotate] duration-300 ease-soft hover:z-10 hover:scale-105 focus-visible:z-10",
+                    style: { left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, rotate: `${p.r}deg`, "--i": i } as React.CSSProperties,
+                  };
+                  const picture = <Image src={`/assets/cutouts/${p.src}.webp`} alt="" width={760} height={760} loading="eager" fetchPriority={p.src === "penguin" ? "high" : "auto"} sizes={`(min-width: 1024px) ${p.w * 6}px, ${p.w}vw`} className="sticker h-auto w-full" />;
+                  // A piece the owner has hidden or deleted stays as decoration and stops being a link
+                  return live.has(p.slug) ? (
+                    <Link key={p.src} href={`/product/${p.slug}`} aria-label={p.alt} {...box}>
+                      {picture}
+                    </Link>
+                  ) : (
+                    <div key={p.src} {...box}>
+                      {picture}
+                    </div>
+                  );
+                })}
             {photos.length === 0 && (
               <div className="pointer-events-none absolute inset-0 text-paper [&_svg]:drop-shadow-[0_1px_1px_rgb(40_60_30/0.6)]" aria-hidden>
                 <Doodle shape="rays" i={0} width={4} className="absolute top-[13%] left-[43%] w-[7%] rotate-[-8deg]" />
