@@ -19,7 +19,7 @@ export function Gallery({ images, name, seed }: { images: ProductImage[]; name: 
           {images.map((img, i) => (
             <li key={img.id}>
               <button type="button" onClick={() => setAt(i)} aria-label={`Show picture ${i + 1} of ${images.length}`} aria-current={i === at ? "true" : undefined} className={`relative block size-20 overflow-hidden rounded-2xl ring-leaf aria-[current=true]:ring-[3px] ${tint(seed)}`}>
-                <Picture image={{ ...img, alt: " " }} name="" sizes="80px" />
+                <Picture image={img} name={name} sizes="80px" decorative />
               </button>
             </li>
           ))}
