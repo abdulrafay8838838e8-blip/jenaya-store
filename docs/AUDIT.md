@@ -15,7 +15,7 @@ One successful upload and real prices, stock and a delivery charge would move th
 
 | | Items | Pass | Partial | Fail | Not verified |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Live** | 228 | 163 | 1 | 0 | 64 |
+| **Live** | 228 | 163 | 2 | 0 | 63 |
 | **Local** | 228 | 225 | 1 | 0 | 2 |
 
 **71.5%** of all items are proven live. The first pass, before the setup, was 90 of 228 (39.5%), with 118 failures.
@@ -23,11 +23,11 @@ One successful upload and real prices, stock and a delivery charge would move th
 | Section (live) | Passed | Partial | Failed | Not verified |
 | --- | ---: | ---: | ---: | ---: |
 | GitHub | 14 | 0 | 0 | 0 |
-| Vercel | 16 | 0 | 0 | 0 |
+| Vercel | 15 | 1 | 0 | 0 |
 | Frontend | 26 | 1 | 0 | 0 |
 | Products | 16 | 0 | 0 | 7 |
 | Image storage | 3 | 0 | 0 | 10 |
-| Authentication | 12 | 0 | 0 | 3 |
+| Authentication | 13 | 0 | 0 | 2 |
 | Cart | 7 | 0 | 0 | 6 |
 | Checkout | 18 | 0 | 0 | 6 |
 | Orders | 10 | 0 | 0 | 2 |
@@ -123,7 +123,7 @@ Reports: [homepage](https://pagespeed.web.dev/analysis/https-jenaya-store-vercel
 | Checkout works | PASS | PASS | Live test order JEN-9HH5SGD, read back from the database |
 | Environment variables configured | PASS | PASS | Supabase URL, publishable key, site URL |
 | No secrets exposed | PASS | PASS | Only the publishable key is used; the service-role key is not used anywhere |
-| Automatic deployments | PASS | PASS | Verified on several pushes |
+| Automatic deployments | PARTIAL | PASS | Worked for earlier pushes; commit 1cd3d0f did not start by itself and was started by hand |
 | Production build completes | PASS | PASS | State READY |
 
 ### Frontend
@@ -212,7 +212,7 @@ Reports: [homepage](https://pagespeed.web.dev/analysis/https-jenaya-store-vercel
 | Valid credentials accepted | PASS | PASS | Live, by the owner |
 | Invalid credentials rejected | NOT VERIFIED | PASS | Not tried on the live site; passes on the local copy |
 | Sessions persist | PASS | PASS | Live: stayed signed in across pages and reloads |
-| Logout | NOT VERIFIED | PASS | Not tried on the live site; passes on the local copy |
+| Logout | PASS | PASS | Live: after signing out, /admin/orders goes to the sign-in page |
 | Protected routes need sign-in | PASS | PASS | Live: /admin/orders goes to the sign-in page |
 | Public cannot use admin functions | PASS | PASS | Live privileges checked; attempts refused locally |
 | Public cannot create administrators | PASS | PASS | No write access to profiles or invites |
