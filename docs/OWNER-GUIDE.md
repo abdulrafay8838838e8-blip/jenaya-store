@@ -40,3 +40,7 @@ Cancelling an order puts its pieces back in stock. Notes you add are only for yo
 ## Give someone else access
 
 **Settings, People with access.** Create a code, send it to them privately, and ask them to open `/admin/setup`. Each code works once. You can remove their access at any time.
+
+## Forgotten password
+
+On the sign-in page, choose **I forgot my password** and open the emailed link in the same browser.

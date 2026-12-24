@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const open = ["/admin/login", "/admin/setup"];
+const open = ["/admin/login", "/admin/setup", "/admin/forgot", "/admin/reset", "/admin/reset/callback"];
 
 /** Keeps the admin session fresh and turns away signed-out visitors. Every admin page and action checks the role again. */
 export async function proxy(request: NextRequest) {

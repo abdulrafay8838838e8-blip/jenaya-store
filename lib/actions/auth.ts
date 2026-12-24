@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { siteUrl } from "@/lib/env";
 import { explain } from "@/lib/errors";
 import { publicClient } from "@/lib/supabase/public";
 import { sessionClient } from "@/lib/supabase/server";
@@ -75,4 +76,23 @@ export async function changePassword(_: Result | null, form: FormData): Promise<
   const { error } = await db.auth.updateUser({ password });
   if (error) return { ok: false, message: error.code === "same_password" ? "Choose a password you are not using now." : "The password could not be changed. Sign out, sign in again, then retry." };
   return { ok: true, data: undefined };
+}
+
+export async function requestReset(_: Result | null, form: FormData): Promise<Result> {
+  const parsed = z.string().trim().pipe(z.email()).safeParse(form.get("email"));
+  if (!parsed.success) return { ok: false, message: "Enter a valid email address." };
+  const db = await sessionClient();
+  const { error } = await db.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${siteUrl}/admin/reset/callback` });
+  if (error) {
+    console.error("Password reset email failed:", error.code, error.message);
+    // Supabase stays silent about unknown addresses, so these messages do not reveal who has an account
+    return { ok: false, message: error.status === 429 ? "A link was sent recently. Wait a few minutes, then try again." : "The email could not be sent. The shop's email service may not be set up yet." };
+  }
+  return { ok: true, data: undefined };
+}
+
+export async function resetPassword(_: Result | null, form: FormData): Promise<Result> {
+  const changed = await changePassword(null, form);
+  if (!changed.ok) return changed;
+  redirect("/admin");
 }

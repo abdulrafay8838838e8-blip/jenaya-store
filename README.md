@@ -48,6 +48,8 @@ npx supabase db push
 
 The live project was set up through the Supabase connector, so its migration history uses other version numbers. Make changes as new files, and run `npx supabase migration list` before the first `db push` there.
 
+**Finishing the live project:** `supabase/finish-live-setup.sql` holds migrations 3 and 4 plus a one-time owner code, for pasting into the Supabase SQL editor in one go. It is generated from the migrations and safe to run again.
+
 ### How the rules work
 
 - Money is integer paisa. There is no floating-point money anywhere.
@@ -73,11 +75,11 @@ There is no public sign-up. An account becomes an administrator only with a one-
 
 After that, the owner gives other people access from **Settings, People with access**.
 
-**Forgotten password**: in Supabase, open Authentication, Users, and send a recovery or set a new password there.
+**Forgotten password**: the sign-in page has a reset link. For it to work, in Supabase open **Authentication, URL Configuration** and set the Site URL to the live address, with `https://your-address/admin/reset/callback` as a redirect URL. Supabase's own mailer only reaches members of your Supabase team, so for anyone else also add your own email sender under **Authentication, Emails, SMTP Settings**. Until then, set a new password from Authentication, Users.
 
 ## Testing
 
-`tests/shop.spec.ts` walks through the whole shop in a real browser: setup, products, photos, checkout, receipts, order handling, discounts, permissions and phones. It writes data, so it refuses any database that is not local.
+`tests/shop.spec.ts` and `tests/z-audit.spec.ts` walk through the whole shop in a real browser: setup, products, photos, checkout, receipts, order handling, discounts, permissions and phones. It writes data, so it refuses any database that is not local.
 
 ```bash
 npx supabase start            # local Supabase, needs Docker

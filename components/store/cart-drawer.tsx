@@ -53,10 +53,10 @@ export function CartDrawer({ symbol }: { symbol: string }) {
           <div className="space-y-4 border-t border-leaf/12 bg-cream px-6 py-5">
             {error ? <p role="alert" className="font-medium text-berry">{error}</p> : <Totals quote={quote} busy={busy} symbol={symbol} />}
             <div className="grid grid-cols-2 gap-3">
-              <Link href="/cart" className="btn btn-soft px-3">
+              <Link href="/cart" onClick={close} className="btn btn-soft px-3">
                 View cart
               </Link>
-              <Link href="/checkout" className="btn btn-main px-3" aria-disabled={quote ? !quote.can_checkout : undefined}>
+              <Link href="/checkout" onClick={close} className="btn btn-main px-3" aria-disabled={quote ? !quote.can_checkout : undefined}>
                 Check out
               </Link>
             </div>

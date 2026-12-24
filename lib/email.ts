@@ -27,7 +27,7 @@ export async function sendOrderEmails(order: CustomerOrder, token: string, setti
       body: JSON.stringify({ from, to, subject, html, ...(settings.contact_email && { reply_to: settings.contact_email }) }),
       signal: AbortSignal.timeout(8000),
     }).then(async (r) => {
-      if (!r.ok) console.error("Email was not sent:", r.status, await r.text());
+      if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
     });
   const name = esc(settings.brand_name);
   const jobs = [
@@ -48,5 +48,5 @@ export async function sendOrderEmails(order: CustomerOrder, token: string, setti
         layout("A new order", `<p>${esc(order.delivery.name)}, ${esc(order.delivery.phone)}, ${esc(order.delivery.city)}. Payment: ${esc(order.payment.name)}.</p><p><a href="${siteUrl}/admin/orders" style="color:#33452F">Open the dashboard</a></p>`),
       ),
     );
-  await Promise.allSettled(jobs);
+  for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") console.error(`Email for order ${order.order_number} was not sent:`, r.reason);
 }
