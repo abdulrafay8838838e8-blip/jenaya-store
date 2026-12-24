@@ -2,6 +2,8 @@
 
 The online shop and private dashboard for Jenaya, a handmade crochet brand from Pakistan.
 
+Live site: https://jenaya-store.vercel.app
+
 - **Shop**: homepage, catalogue with search and filters, product pages, cart, checkout, order tracking, policies
 - **Dashboard** at `/admin`: products and photos, stock, orders, payment receipts, customers, discounts, homepage, pages, settings, team
 - **Built with** Next.js 16, TypeScript, Tailwind CSS 4, Supabase (Postgres, Auth, Storage), hosted on Vercel
