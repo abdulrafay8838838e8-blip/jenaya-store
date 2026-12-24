@@ -389,14 +389,69 @@ begin
   delete from public.profiles where id = p_id;
 end $$;
 
--- ---------------------------------------------------------------- image order (one statement, so it cannot half-apply)
-create or replace function public.arrange_product_images(p_product uuid, p_ids uuid[], p_primary uuid) returns void
-language plpgsql security definer set search_path = '' as $$
+-- ---------------------------------------------------------------- saving a product
+-- One transaction for the product, its pictures and its options, so a save can never half-apply.
+-- Runs with the caller's own rights: Row Level Security still decides whether they may write.
+-- Stock is applied as a change against the number the administrator was looking at, so an order
+-- that arrives while the form is open is not overwritten.
+create or replace function public.save_product(p jsonb) returns jsonb
+language plpgsql security invoker set search_path = '' as $$
+declare
+  v_id uuid := (p ->> 'id')::uuid; v_img jsonb; v_var jsonb; v_n int := 0; v_removed text[]; v_keep uuid[];
 begin
   if not private.is_admin() then raise exception 'NOT_ALLOWED'; end if;
-  update public.product_images set is_primary = false where product_id = p_product and is_primary;
-  update public.product_images i set sort_order = o.n, is_primary = (i.id = p_primary)
-    from unnest(p_ids) with ordinality o(id, n) where i.id = o.id and i.product_id = p_product;
+  if v_id is null then
+    insert into public.products (name, slug) values (p ->> 'name', p ->> 'slug') returning id into v_id;
+  end if;
+  update public.products set
+    name = p ->> 'name', slug = p ->> 'slug', category_id = (p ->> 'category_id')::uuid,
+    short_description = coalesce(p ->> 'short_description', ''), description = coalesce(p ->> 'description', ''),
+    price_paisa = (p ->> 'price_paisa')::bigint, sale_price_paisa = (p ->> 'sale_price_paisa')::bigint,
+    sku = p ->> 'sku', tags = array(select jsonb_array_elements_text(p -> 'tags')),
+    allows_customization = (p ->> 'allows_customization')::boolean, customization_prompt = coalesce(p ->> 'customization_prompt', ''),
+    production_time = coalesce(p ->> 'production_time', ''), is_featured = (p ->> 'is_featured')::boolean,
+    is_published = (p ->> 'is_published')::boolean, is_sold_out = (p ->> 'is_sold_out')::boolean
+  where id = v_id;
+  if not found then raise exception 'PRODUCT_NOT_FOUND'; end if;
+
+  -- pictures
+  select coalesce(array_agg((i ->> 'id')::uuid) filter (where i ->> 'id' is not null), '{}') into v_keep from jsonb_array_elements(p -> 'images') i;
+  with gone as (delete from public.product_images where product_id = v_id and id <> all (v_keep) returning storage_path)
+    select coalesce(array_agg(storage_path), '{}') into v_removed from gone;
+  update public.product_images set is_primary = false where product_id = v_id and is_primary;
+  for v_img in select * from jsonb_array_elements(p -> 'images') loop
+    v_n := v_n + 1;
+    if v_img ->> 'id' is not null then
+      update public.product_images set sort_order = v_n, alt = coalesce(v_img ->> 'alt', ''), is_primary = (v_img ->> 'is_primary')::boolean
+        where id = (v_img ->> 'id')::uuid and product_id = v_id;
+    else
+      insert into public.product_images (product_id, storage_path, alt, sort_order, is_primary, is_cutout)
+        values (v_id, v_img ->> 'storage_path', coalesce(v_img ->> 'alt', ''), v_n, (v_img ->> 'is_primary')::boolean,
+          coalesce((v_img ->> 'is_cutout')::boolean, false));
+    end if;
+  end loop;
+
+  -- options
+  select coalesce(array_agg((i ->> 'id')::uuid) filter (where i ->> 'id' is not null), '{}') into v_keep from jsonb_array_elements(p -> 'variants') i;
+  delete from public.product_variants where product_id = v_id and id <> all (v_keep);
+  v_n := 0;
+  for v_var in select * from jsonb_array_elements(p -> 'variants') loop
+    v_n := v_n + 1;
+    if v_var ->> 'id' is not null then
+      update public.product_variants set color_name = v_var ->> 'color_name', color_hex = v_var ->> 'color_hex', size = v_var ->> 'size',
+        price_paisa = (v_var ->> 'price_paisa')::bigint, sort_order = v_n, is_active = (v_var ->> 'is_active')::boolean,
+        stock = greatest(0, stock + (v_var ->> 'stock')::int - (v_var ->> 'stock_was')::int)
+        where id = (v_var ->> 'id')::uuid and product_id = v_id;
+    else
+      insert into public.product_variants (product_id, color_name, color_hex, size, price_paisa, stock, sort_order, is_active)
+        values (v_id, v_var ->> 'color_name', v_var ->> 'color_hex', v_var ->> 'size', (v_var ->> 'price_paisa')::bigint,
+          (v_var ->> 'stock')::int, v_n, (v_var ->> 'is_active')::boolean);
+    end if;
+  end loop;
+  if v_n = 0 then
+    update public.products set stock = greatest(0, stock + (p ->> 'stock')::int - coalesce((p ->> 'stock_was')::int, 0)) where id = v_id;
+  end if;
+  return jsonb_build_object('id', v_id, 'removed_paths', to_jsonb(v_removed));
 end $$;
 
 -- ---------------------------------------------------------------- reports
@@ -448,4 +503,4 @@ grant execute on function public.quote_cart(jsonb, text), public.place_order(jso
   public.subscribe_newsletter(text), public.send_contact_message(text, text, text, text),
   public.accept_admin_invite(text, text, text, text), public.check_admin_invite(text) to anon, authenticated;
 grant execute on function public.create_admin_invite(text), public.remove_admin(uuid),
-  public.arrange_product_images(uuid, uuid[], uuid), public.admin_dashboard(int) to authenticated;
+  public.save_product(jsonb), public.admin_dashboard(int) to authenticated;

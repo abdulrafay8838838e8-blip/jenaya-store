@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ivory: #fcf9f0;
+  --color-cream: #f5efdf;
+  --color-paper: #fffdf6;
+  --color-leaf: #33452f;
+  --color-moss: #5a6a53;
+  --color-sage: #a9be94;
+  --color-mist: #e1e9d6;
+  --color-pink: #f6d6dc;
+  --color-yarn: #e58fa4;
+  --color-berry: #a2385a;
+  --color-butter: #f8e7ae;
+  --color-lavender: #ded6ef;
+  --font-display: "Elsie", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Amatic SC", "Comic Sans MS", cursive;
+  --radius-tile: 1.75rem;
+  --shadow-lift: 0 1px 1px rgb(51 69 47 / 0.05), 0 14px 30px -18px rgb(51 69 47 / 0.35);
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ivory font-sans text-[1.0625rem] leading-relaxed text-leaf antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal text-balance;
+  }
+  h1 {
+    @apply text-[clamp(2.4rem,5.6vw,4.4rem)] leading-[1.04];
+  }
+  h2 {
+    @apply text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.1];
+  }
+  h3 {
+    @apply text-2xl leading-snug;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  [role="button"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-berry);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-pink);
+  }
+  dialog {
+    @apply m-0 max-h-none max-w-none border-0 bg-transparent p-0 text-leaf;
+  }
+  dialog::backdrop {
+    background: rgb(51 69 47 / 0.42);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-center font-semibold leading-tight transition-colors duration-200 disabled:opacity-60;
+  }
+  .btn-main {
+    @apply bg-leaf text-ivory hover:bg-[#465c40];
+  }
+  .btn-soft {
+    @apply bg-paper text-leaf ring-[1.5px] ring-leaf/25 ring-inset hover:bg-mist hover:ring-leaf/40;
+  }
+  .btn-pink {
+    @apply bg-pink text-leaf hover:bg-[#f1c3cc];
+  }
+  .btn-small {
+    @apply min-h-10 px-4 py-1.5 text-[0.95rem];
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-2xl border-[1.5px] border-leaf/25 bg-paper px-4 py-2.5 text-leaf placeholder:text-moss/80 focus:border-leaf focus:outline-3 focus:outline-offset-0 focus:outline-sage/60 aria-[invalid=true]:border-berry;
+  }
+  .link {
+    @apply font-semibold underline decoration-yarn decoration-2 underline-offset-[5px] hover:decoration-leaf;
+  }
+
+  /* The picnic cloth from Jenaya's own photographs */
+  .gingham {
+    --g: 34px;
+    background-color: #f7f5e6;
+    background-image:
+      linear-gradient(90deg, rgb(122 153 92 / 0.5) 50%, transparent 0),
+      linear-gradient(rgb(122 153 92 / 0.5) 50%, transparent 0);
+    background-size:
+      calc(var(--g) * 2) 100%,
+      100% calc(var(--g) * 2);
+  }
+  /* A crocheted shell edge. --s is the width of one shell. */
+  .shells-top,
+  .shells-bottom,
+  .shells-all {
+    --s: 34px;
+  }
+  .shells-top {
+    mask:
+      radial-gradient(calc(var(--s) / 2) at 50% calc(var(--s) / 2), #000 97%, transparent) 50% 0 / var(--s) var(--s) repeat-x,
+      linear-gradient(#000 0 0) 0 calc(var(--s) / 2) / 100% calc(100% - var(--s) / 2) no-repeat;
+  }
+  .shells-bottom {
+    mask:
+      radial-gradient(calc(var(--s) / 2) at 50% calc(var(--s) / 2), #000 97%, transparent) 50% 100% / var(--s) var(--s) repeat-x,
+      linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--s) / 2) no-repeat;
+  }
+  .shells-all {
+    mask:
+      radial-gradient(calc(var(--s) / 2) at 50% 50%, #000 97%, transparent) 0 0 / var(--s) var(--s) round,
+      linear-gradient(#000 0 0) 50% 50% / calc(100% - var(--s)) calc(100% - var(--s)) no-repeat;
+  }
+  .sticker {
+    filter: drop-shadow(0 2px 1px rgb(40 55 35 / 0.18)) drop-shadow(0 14px 12px rgb(40 55 35 / 0.2));
+  }
+  .skeleton {
+    @apply animate-pulse rounded-tile bg-cream;
+  }
+}
+
+/* One arrival on the homepage: pieces are set down on the cloth, then the doodles are drawn around them */
+@media (prefers-reduced-motion: no-preference) {
+  .set-down {
+    animation: set-down 0.7s var(--ease-soft) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  }
+  .draw path {
+    stroke-dasharray: 1;
+    animation: draw 0.9s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 110ms + 750ms);
+  }
+  .write {
+    animation: write 0.6s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 110ms + 850ms);
+  }
+  .panel-in {
+    animation: panel-in 0.32s var(--ease-soft);
+  }
+  .pop-in {
+    animation: pop-in 0.22s var(--ease-soft);
+  }
+}
+@keyframes set-down {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-5deg) scale(1.07);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes write {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes panel-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: translateY(12px) scale(0.98);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
