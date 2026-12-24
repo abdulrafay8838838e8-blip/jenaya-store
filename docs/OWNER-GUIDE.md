@@ -8,7 +8,7 @@ Your overview lists what is left to do. Each item disappears once it is done.
 
 1. **Prices and stock.** Open **Products**, choose a piece, and fill in the regular price and how many are ready. Until then customers see "Ask for price" and cannot buy it.
 2. **Delivery charge.** In **Settings, Delivery and orders**. Delivery is free until you set it.
-3. **Payment accounts.** In **Settings, Payment methods**, add your account name and number for bank transfer, JazzCash and Easypaisa, then switch each one on. Cash on delivery is already on.
+3. **Payment accounts.** In **Settings, Payment methods**, press **Edit** beside bank transfer, JazzCash or Easypaisa, add your account name and number, switch on **Offer this at checkout** and save. Cash on delivery is off, so nobody can order until at least one of these is on.
 4. **WhatsApp and email.** In **Settings, Shop details**.
 5. **Policies.** In **Pages and policies**, replace the words in [square brackets] with your own, then switch on **Approved**.
 
@@ -25,7 +25,7 @@ Your overview lists what is left to do. Each item disappears once it is done.
 1. Open **Orders** and choose it.
 2. For bank transfer, JazzCash or Easypaisa, look at the receipt, then **check your own account**. Press **Money arrived** only when you can see the money. A screenshot can be faked.
 3. Press the green button to move the order along: confirmed, in production, ready, shipped, delivered. The customer sees each step on the tracking page.
-4. For cash on delivery, set the payment to **Paid** once the courier has given you the money.
+4. Payment is in advance, so start making a piece only after its order says **Paid**. An unpaid order still holds its stock: cancel it if the money never comes, and the pieces go back on sale.
 
 Cancelling an order puts its pieces back in stock. Notes you add are only for your team.
 
