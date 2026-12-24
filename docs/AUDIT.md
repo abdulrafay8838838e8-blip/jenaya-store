@@ -2,12 +2,15 @@
 
 24 December 2026, second pass, after the owner finished the setup. Live site: https://jenaya-store.vercel.app
 
-**Verdict: 2. PARTIALLY READY.** The whole path from adding a product to a delivered, paid order works on the live site. Two things hold it back:
+**Verdict: 2. PARTIALLY READY.** The whole path from adding a product to a delivered, paid order works on the live site. Three things hold it back:
 
 - No real piece has a price yet, so customers cannot buy anything.
+- No payment method is switched on.
 - Uploading a new photo has not been proven on the live storage. It passes locally against a stand-in.
 
-One successful upload and real prices, stock and a delivery charge would move this to 3, functionally ready.
+One successful upload, one payment method, and real prices, stock and a delivery charge would move this to 3, functionally ready.
+
+**Changed since the test:** cash on delivery was switched off, because the shop takes advance payment only. No other payment method is on yet, so at least one must be added in Settings before anyone can order.
 
 - **Live** is what was seen working on the public site.
 - **Local** is the same code against a local copy with a stand-in for file storage. 54 of 54 browser tests pass.
@@ -123,7 +126,7 @@ Reports: [homepage](https://pagespeed.web.dev/analysis/https-jenaya-store-vercel
 | Checkout works | PASS | PASS | Live test order JEN-9HH5SGD, read back from the database |
 | Environment variables configured | PASS | PASS | Supabase URL, publishable key, site URL |
 | No secrets exposed | PASS | PASS | Only the publishable key is used; the service-role key is not used anywhere |
-| Automatic deployments | PARTIAL | PASS | Worked for earlier pushes; commit 1cd3d0f did not start by itself and was started by hand |
+| Automatic deployments | PARTIAL | PASS | Worked for earlier pushes; commit 1cd3d0f did not start by itself and was started by hand. The next push started by itself |
 | Production build completes | PASS | PASS | State READY |
 
 ### Frontend
