@@ -482,7 +482,7 @@ begin
       from public.order_items i join public.orders o on o.id = i.order_id and o.status <> 'cancelled'
       group by 1, 2 order by 3 desc, 4 desc limit 5) b),
     'low_stock', (select coalesce(jsonb_agg(l), '[]') from (
-      select id, name, stock from public.products where is_published and stock <= v_low order by stock, name limit 8) l));
+      select id, name, stock from public.products where is_published and price_paisa > 0 and stock <= v_low order by stock, name limit 8) l));
 end $$;
 
 create view public.customer_summaries with (security_invoker = true) as

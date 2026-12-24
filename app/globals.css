@@ -34,6 +34,12 @@
   h3 {
     @apply font-display font-normal text-balance;
   }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
+  }
   h1 {
     @apply text-[clamp(2.4rem,5.6vw,4.4rem)] leading-[1.04];
   }
